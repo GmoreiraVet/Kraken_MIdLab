@@ -17,10 +17,10 @@ import sys
 # ============================== CONFIG ==============================
 DIAMOND_MODE = "blastx"          # "blastx" (nucleotide query) or "blastp" (protein query)
 
-QUERY_FILE = "ReaDS/PL8XTX_7_S76_Liver.fastq"       # input reads (fasta/fastq, .fastq.gz also supported by DIAMOND)
+QUERY_FILE = "/home/viroicbas2023/Documents/Andreia/AndreiaHanta/Placement/Separated_Reads/RDRP/RDRP.fastq"       # input reads (fasta/fastq, .fastq.gz also supported by DIAMOND)
 DATABASE = "/home/viroicbas2023/Documents/DATABASES/DIAMOND/DIAMOND_RVDB.dmnd"  # path to the DIAMOND .dmnd database
 
-OUTPUT_TSV = "/home/viroicbas2023/Documents/Andreia/ROCAHEPEVIRUS/rocas_DIAMOND.tsv"
+OUTPUT_TSV = "/home/viroicbas2023/Documents/Andreia/AndreiaHanta/Placement/Separated_Reads/RDRP/RDRP_diamond.tsv"
 
 EVALUE = "1e-10"
 THREADS = 30

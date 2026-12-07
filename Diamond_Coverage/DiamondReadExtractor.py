@@ -18,21 +18,19 @@ import re
 import gzip
 
 # ============================== CONFIG ==============================
-INPUT_TSV = "/home/viroicbas2023/Documents/Andreia/ROCAHEPEVIRUS/rocas_DIAMOND.tsv"                # DIAMOND output file
+INPUT_TSV = "/home/viroicbas2023/Documents/Andreia/AndreiaHanta/Placement/DIamond/TrimmedHanta_diamond.tsv"                # DIAMOND output file
 
 SPECIES_NAMES = [                             # one or more species to extract
-    "Rocahepevirus ratti",
-    "Hepatitis E virus",
-    "Rocahepevirus sp.",
+    "RNA polymerase",
 ]
 
-PARTIAL_MATCH = False   # True = substring match (e.g. "Rocahepevirus" matches any species in that genus)
+PARTIAL_MATCH = True  # True = substring match (e.g. "Rocahepevirus" matches any species in that genus)
 
-INPUT_FASTQ = "ReaDS/PL8XTX_7_S76_Liver.fastq"                   # original FASTQ (.fastq or .fastq.gz)
-OUTPUT_FASTQ = "rocahepevirus_DOIS.fastq"        # matching reads written here (plain text)
+INPUT_FASTQ = "/home/viroicbas2023/Documents/Andreia/AndreiaHanta/Placement/Trimmed_Reads/TrimmedHanta.fastq"                   # original FASTQ (.fastq or .fastq.gz)
+OUTPUT_FASTQ = "/home/viroicbas2023/Documents/Andreia/AndreiaHanta/Placement/Separated_Reads/RDRP/RDRP.fastq"        # matching reads written here (plain text)
 
-OUTPUT_TSV = "rocahepevirus.tsv"               # filtered DIAMOND rows go here
-OUTPUT_READ_LIST = "matched_read_ids_roca.txt"     # unique read/query IDs
+OUTPUT_TSV = "RDRP.tsv"               # filtered DIAMOND rows go here
+OUTPUT_READ_LIST = "matched_read_ids_RDRP.txt"     # unique read/query IDs
 # ======================================================================
 
 SPECIES_PATTERN = re.compile(r"\[([^\[\]]+)\]\s*$")  # captures text inside the last [ ... ]
@@ -44,6 +42,7 @@ def extract_species(stitle: str) -> str:
     return match.group(1).strip() if match else ""
 
 
+
 def get_matching_read_ids():
     targets = [s.strip().lower() for s in SPECIES_NAMES]
     matched_rows = []
@@ -51,34 +50,39 @@ def get_matching_read_ids():
 
     with open(INPUT_TSV, "r", newline="") as infile:
         reader = csv.reader(infile, delimiter="\t")
+
         for row in reader:
             if not row:
                 continue
-            stitle = row[-1]
-            species = extract_species(stitle).lower()
+
+            stitle = row[-1].lower()
 
             if PARTIAL_MATCH:
-                is_match = any(t in species for t in targets)
+                is_match = any(t in stitle for t in targets)
             else:
-                is_match = species in targets
+                is_match = any(
+                    re.search(r"\b" + re.escape(t) + r"\b", stitle)
+                    for t in targets
+                )
 
             if is_match:
                 matched_rows.append(row)
-                read_ids.append(row[0])  # qseqid = read/query ID, first column
+                read_ids.append(row[0])
 
     with open(OUTPUT_TSV, "w", newline="") as outfile:
         writer = csv.writer(outfile, delimiter="\t")
         writer.writerows(matched_rows)
 
     unique_ids = sorted(set(read_ids))
+
     with open(OUTPUT_READ_LIST, "w") as idfile:
         idfile.write("\n".join(unique_ids) + ("\n" if unique_ids else ""))
 
-    print(f"Species queried : {', '.join(SPECIES_NAMES)}")
-    print(f"Matching rows   : {len(matched_rows)}")
-    print(f"Unique reads    : {len(unique_ids)}")
-    print(f"Filtered TSV    -> {OUTPUT_TSV}")
-    print(f"Read ID list    -> {OUTPUT_READ_LIST}")
+    print(f"Annotations queried: {', '.join(SPECIES_NAMES)}")
+    print(f"Matching rows      : {len(matched_rows)}")
+    print(f"Unique reads       : {len(unique_ids)}")
+    print(f"Filtered TSV       -> {OUTPUT_TSV}")
+    print(f"Read ID list       -> {OUTPUT_READ_LIST}")
 
     return set(unique_ids)
 
